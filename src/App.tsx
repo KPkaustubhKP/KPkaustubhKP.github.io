@@ -1,14 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 
 // Updated paths based on the new /src/components folder structure
 import Portfolio from './components/Portfolio';
 import Splash from './components/Splash';
+import { projectFromHash } from './data/content';
 
 const App: React.FC = () => {
   // State to handle the transition from the terminal splash to the main portfolio
   const [entered, setEntered] = useState<boolean>(() => {
-    return sessionStorage.getItem('kp-portfolio-entered') === 'true';
+    return sessionStorage.getItem('kp-portfolio-entered') === 'true' || Boolean(projectFromHash(window.location.hash));
   });
 
   // Theme initialization: persistent dark/light mode
@@ -21,10 +22,15 @@ const App: React.FC = () => {
     }
   }, []);
 
-  const handleEnter = () => {
+  const handleEnter = useCallback(() => {
     setEntered(true);
     sessionStorage.setItem('kp-portfolio-entered', 'true');
-  };
+  }, []);
+
+  const replayIntro = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setEntered(false);
+  }, []);
 
   return (
     <main className="min-h-screen bg-bg-light dark:bg-bg-dark selection:bg-primary/20 selection:text-primary transition-colors duration-300">
@@ -32,7 +38,7 @@ const App: React.FC = () => {
         {!entered ? (
           <Splash key="splash" onEnter={handleEnter} />
         ) : (
-          <Portfolio key="portfolio" />
+          <Portfolio key="portfolio" onReboot={replayIntro} />
         )}
       </AnimatePresence>
     </main>

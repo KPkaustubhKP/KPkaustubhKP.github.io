@@ -30,7 +30,7 @@ const Timeline: React.FC = () => {
               {/* ── LEFT COLUMN: node + vertical line ─────────────────── */}
               <div className="flex flex-col items-center w-5 shrink-0">
                 {/* Dot */}
-                <div className="node-pulse relative z-10 mt-[22px] w-[14px] h-[14px] shrink-0 rounded-full border-2 border-primary bg-bg-dark group-hover:bg-primary/20 transition-all duration-300" />
+                <div className="timeline-pad relative z-10 mt-[22px] shrink-0 group-hover:bg-primary/20 transition-colors duration-300" />
                 {/* Line — flex-1 fills to next item's top.
                     Last item: no line. All others: full height. */}
                 {!isLast && (
@@ -49,23 +49,23 @@ const Timeline: React.FC = () => {
                 </div>
 
                 {/* Card */}
-                <div className="border border-zinc-100 dark:border-zinc-900 bg-white/40 dark:bg-zinc-950/50 p-5 group-hover:border-primary/30 group-hover:-translate-y-0.5 transition-all duration-300">
+                <div className="panel-surface border border-zinc-100 dark:border-zinc-900 bg-white/40 dark:bg-zinc-950/50 p-5 group-hover:border-primary/30 group-hover:-translate-y-0.5 transition-all duration-300">
                   {/* Title — bigger */}
                   <h3 className="text-[16px] md:text-[18px] font-medium tracking-tight text-zinc-800 dark:text-dim mb-1 group-hover:text-primary transition-colors duration-300 leading-snug">
                     {event.title}
                   </h3>
-                  <p className="text-[9px] text-primary/60 uppercase tracking-[0.22em] mb-3">
+                  <p className="text-[11px] text-primary/60 uppercase tracking-[0.14em] mb-3">
                     {event.org}
                   </p>
-                  <p className="text-[12px] text-zinc-500 dark:text-zinc-500 leading-relaxed mb-4">
+                  <p className="text-[13px] text-zinc-500 dark:text-zinc-500 leading-relaxed mb-4">
                     {event.description}
                   </p>
 
                   {/* Badge + link row */}
                   <div className="flex flex-wrap items-center gap-3">
                     {event.badge && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-primary/20 bg-primary/5 text-primary text-[9px] uppercase tracking-[0.15em] group-hover:bg-primary group-hover:text-black transition-all duration-300">
-                        <span className="material-icons-outlined text-xs">workspace_premium</span>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-primary/20 bg-primary/5 text-primary text-[10px] uppercase tracking-[0.15em] group-hover:bg-primary group-hover:text-black transition-all duration-300">
+                        <span aria-hidden="true" className="material-icons-outlined text-xs">workspace_premium</span>
                         {event.badge}
                       </span>
                     )}
@@ -76,10 +76,10 @@ const Timeline: React.FC = () => {
                         rel="noopener noreferrer"
                         onMouseEnter={() => sounds.hover()}
                         onClick={() => sounds.click()}
-                        className="inline-flex items-center gap-1 text-[9px] uppercase tracking-wider text-zinc-500 hover:text-hover transition-colors duration-200 group/link"
+                        className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-zinc-500 hover:text-hover transition-colors duration-200 group/link"
                       >
                         <span className="group-hover/link:underline underline-offset-2">{event.link.label}</span>
-                        <span className="material-icons-outlined text-xs">open_in_new</span>
+                        <span aria-hidden="true" className="material-icons-outlined text-xs">open_in_new</span>
                       </a>
                     )}
                   </div>
