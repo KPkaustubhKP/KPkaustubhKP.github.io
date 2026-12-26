@@ -9,7 +9,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -17,12 +16,12 @@
         theme: {
           extend: {
             colors: {
-              primary:        '#c91b68',
-              'primary-hover':'#e8206f',
-              hover:          '#809fff',
+              primary:        '#bf294b',
+              'primary-hover':'#ee5576',
+              hover:          '#bf294b',
               dim:            '#c7cacc',
-              'bg-dark':      '#000000',
-              'bg-card':      '#0d0d0d',
+              'bg-dark':      '#08080a',
+              'bg-card':      '#121215',
               'bg-light':     '#f0ede8',
             },
             fontFamily: {
@@ -76,13 +75,28 @@
       .project-scroll { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; -ms-overflow-style: none; scrollbar-width: none; }
       .project-scroll::-webkit-scrollbar { display: none; }
       .project-card-snap { scroll-snap-align: start; }
+      @media (max-width: 767px) {
+        .project-scroll { scroll-padding-inline: 20px; }
+        .project-card-snap { flex: 0 0 calc(100% - 24px); min-width: 0; }
+        .project-card-snap > a { width: 100%; }
+      }
+
+      #skills, #desktop-terminal, #mobile-terminal { scroll-margin-top: 80px; }
+      .command-palette { width: min(32rem, calc(100% - 2rem)); max-height: 80vh; }
+      .command-palette::backdrop { background: rgba(0,0,0,0.76); backdrop-filter: blur(5px); }
+
+      html[data-crt] .text-primary { text-shadow: 0 0 8px rgba(246,69,108,0.45); }
+      @media (prefers-reduced-motion: no-preference) {
+        html[data-crt] body::after {
+          content: ""; position: fixed; inset: 0; z-index: 9997; pointer-events: none;
+          background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0 1px, transparent 1px 4px),
+                      radial-gradient(ellipse at center, transparent 55%, rgba(173,30,65,0.11));
+        }
+      }
 
       .ul-slide { position: relative; }
       .ul-slide::after { content:''; position:absolute; left:0; bottom:-1px; width:0; height:1px; background:#c91b68; transition:width 0.3s ease; }
       .ul-slide:hover::after { width:100%; }
-
-      .blog-card { transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s; }
-      .blog-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(201,27,104,0.08); }
 
       /* ── EASTER EGG CSS ── */
       html[data-egg="love"] .text-primary  { color: #ff2d78 !important; }

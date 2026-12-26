@@ -1,3 +1,8 @@
+import ldoLayout from './ldo-layout.webp';
+import laneOutput from './lane-edge-output.webp';
+import axiResults from './axi-fir-results.png';
+import squareToSineImage from './square-to-sine.jpg';
+
 // ================================================================
 //  KAUSTUBH PANDEY — PORTFOLIO CONTENT
 //  Edit ONLY this file for all content changes.
@@ -22,87 +27,104 @@ export const NEOFETCH = [
   { key: 'OS',     value: 'Fedora Linux (Zen Mode)' },
   { key: 'HOST',   value: 'KP_WORKSTATION' },
   { key: 'UPTIME', value: '22 Years' },
-  { key: 'SHELL',  value: 'ZSH + Neovim (LazyVim)' },
-  { key: 'STATUS', value: 'Designing LDO Regulators...' },
-  { key: 'BINGE',  value: 'One Piece (Egghead Arc)' },
+  { key: 'SHELL',  value: 'Zsh' },
+  { key: 'STATUS', value: 'Building configurable FIR IP...' },
+  { key: 'BINGE',  value: 'One Piece' },
   { key: 'EDU',    value: 'MIT Manipal · ECE VLSI' },
 ];
 
+export const PROJECT_STATUSES = ['ONGOING', 'VERIFIED', 'PUBLISHED', 'BUILT', 'RESEARCH', 'AWARD WINNING'] as const;
+
 export type Project = {
   id: number;
+  slug: string;
   category: string;
   title: string;
   subtitle: string;
   description: string;
   image: string;
+  artifact?: { alt: string; caption: string; filename: string };
   tags: string[];
   fullDetails: string[];
   links: { label: string; url: string }[];
   span: number;
-  aspect: string;
-  status: 'ONGOING' | 'PUBLISHED' | 'BUILT' | 'RESEARCH' | 'AWARD WINNING';
+  status: typeof PROJECT_STATUSES[number];
 };
 
 export const PROJECTS: Project[] = [
   {
     id: 1,
+    slug: 'ldo',
     category: 'Analog IC Design',
     title: 'LDO Regulator',
-    subtitle: '180nm CMOS · Cadence Virtuoso',
-    description: 'High-performance Low-Dropout regulator in 180nm CMOS. Focused on stability, transient response, and transistor-level precision.',
-    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=1600',
-    tags: ['Cadence Virtuoso', '180nm CMOS', 'Analog IC', 'LDO'],
+    subtitle: '180nm CMOS · 1.2 V · DRC/LVS',
+    description: 'A 1.2 V low-dropout regulator with a full-custom 180nm CMOS layout and simulated closed-loop DC regulation.',
+    image: ldoLayout,
+    artifact: {
+      alt: 'Cadence Virtuoso view of the full-custom 180 nm CMOS LDO layout',
+      caption: 'Full-custom LDO layout in Cadence Virtuoso.',
+      filename: 'LDO_Layout.webp',
+    },
+    tags: ['Cadence Virtuoso', 'Calibre', '180nm CMOS', 'Analog IC'],
     fullDetails: [
-      'Designing a high-performance LDO in Cadence Virtuoso using 180nm CMOS technology.',
-      'Implementing error amplifier topologies and pass transistor sizing for optimal dropout voltage.',
-      'Analyzing frequency compensation and loop stability across variable load conditions.',
-      'Target: sub-100mV dropout, > 60° phase margin, fast transient load response.',
+      'Designed a 1.2 V regulator in Cadence Virtuoso using an OTA-based error amplifier, resistive feedback, and a bandgap reference.',
+      'The layout includes a PMOS pass device, a BJT array for the bandgap reference, poly resistors, and two mirrored OTAs for differential signal pairing.',
+      'Completed the full-custom layout and ran DRC and LVS verification in Calibre.',
+      'Verified closed-loop DC regulation in simulation.',
+      'Design targets include sub-100 mV dropout, phase margin above 60°, and fast load-transient response.',
     ],
     links: [],
     span: 8,
-    aspect: 'aspect-video',
-    status: 'ONGOING',
+    status: 'VERIFIED',
   },
   {
     id: 2,
+    slug: 'pid',
     category: 'FPGA · RTL Design',
     title: 'PID Motor Controller',
-    subtitle: 'Verilog · Vivado · IEEE Published',
+    subtitle: 'Verilog · FPGA · AISTS 2025',
     description: 'Digital PID controller for DC motor speed regulation on FPGA. Pipelined architecture with encoder feedback. Published in IEEE Xplore.',
     image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=1200',
     tags: ['Verilog', 'Vivado', 'Icarus Verilog', 'GTKWave', 'FPGA'],
     fullDetails: [
       'Verilog HDL digital PID controller for DC motor speed regulation with encoder feedback.',
-      'Synthesized on FPGA using Vivado with pipelined architecture for deterministic loop timing.',
-      'Full simulation via Icarus Verilog; waveforms validated with GTKWave.',
-      'Closed-loop stability achieved with tuned gains; validated against real motor dynamics.',
-      'Published in IEEE Xplore: DOI 11232594.',
+      'Implemented a pipelined controller that adjusts PWM duty cycle from measured motor speed.',
+      'The paper covers simulation, FPGA deployment, and power, area, and delay analysis.',
+      'Co-authored “Design and Implementation of a Verilog Based PID Controller for DC Motor Speed Control” with Rajesh Mahadeva and Amit Kumar Goyal (AISTS 2025).',
     ],
-    links: [{ label: 'IEEE Paper', url: 'https://ieeexplore.ieee.org/document/11232594' }],
+    links: [{ label: 'IEEE Paper', url: 'https://doi.org/10.1109/AISTS66100.2025.11232594' }],
     span: 4,
-    aspect: 'aspect-square',
     status: 'PUBLISHED',
   },
   {
     id: 3,
+    slug: 'lane-detection',
     category: 'FPGA · Autonomous Navigation',
     title: 'Lane & Obstacle Detection',
-    subtitle: 'Hardware Acceleration for UGV',
-    description: 'FPGA offloading real-time lane detection and obstacle avoidance for Project MANAS autonomous ground vehicle.',
-    image: 'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?auto=format&fit=crop&q=80&w=800',
-    tags: ['Verilog', 'Vivado', 'RTL Design', 'Computer Vision'],
+    subtitle: 'SystemVerilog · Functional Simulation',
+    description: 'A streaming lane-detection RTL pipeline with an experimental obstacle-density detector.',
+    image: laneOutput,
+    artifact: {
+      alt: 'Black-and-white edge map showing lane markings and roadside edges',
+      caption: 'Lane pipeline simulation · edge-detection output.',
+      filename: 'Lane_Edge_Output.webp',
+    },
+    tags: ['SystemVerilog', 'Icarus Verilog', 'RTL Design', 'Computer Vision'],
     fullDetails: [
-      'Early-stage FPGA implementation for autonomous navigation in Project MANAS.',
-      'Designed Data Path and Control Path architectures for real-time lane and obstacle detection.',
-      'Offloads CPU by handling high-bandwidth sensor data directly on FPGA fabric.',
+      'Processes RGB pixels through grayscale conversion, horizontal blur, edge detection, region-of-interest filtering, and Hough voting.',
+      'Verified the lane pipeline in Icarus Verilog using a video-timed, self-checking testbench.',
+      'The obstacle alert remains an internal prototype signal. FPGA synthesis and board validation are pending.',
     ],
-    links: [],
+    links: [
+      { label: 'RTL and Testbench', url: 'https://github.com/KPkaustubhKP/FPGA-Based-Lane-and-Obstacle-Detection' },
+      { label: 'Pipeline Architecture', url: 'https://github.com/KPkaustubhKP/FPGA-Based-Lane-and-Obstacle-Detection/blob/HEAD/docs/architecture/System%20Level%20Architecture.png' },
+    ],
     span: 5,
-    aspect: 'aspect-square',
-    status: 'ONGOING',
+    status: 'VERIFIED',
   },
   {
     id: 4,
+    slug: 'project-manas',
     category: 'Autonomous UGV · PCB',
     title: 'Project MANAS Hardware',
     subtitle: 'Power Systems · Interfaces · CAN-bus',
@@ -113,51 +135,110 @@ export const PROJECTS: Project[] = [
       'Designed multi-rail power distribution boards with high-current switching and precision current sensing.',
       'Developed motor driver and microcontroller interface boards in KiCad.',
       'Integrated CAN-bus transceivers (MCP2542FD) for deterministic inter-subsystem communication.',
-      '3rd place AutoNav Challenge (IGVC 2025), PIMA Winner (ISDC 2025).',
+      'Project MANAS placed third globally in the IGVC 2025 AutoNav Challenge and first in Project Implementation and Management Assessment (PIMA) at ISDC 2025.',
     ],
-    links: [{ label: 'Team Website', url: 'https://projectmanas.in/' }],
+    links: [
+      { label: 'Team Website', url: 'https://projectmanas.in/' },
+      { label: 'IGVC Design Report', url: 'https://igvc.secs.oakland.edu/design/2025/2.pdf' },
+    ],
     span: 7,
-    aspect: 'aspect-video',
     status: 'AWARD WINNING',
   },
   {
     id: 5,
+    slug: 'vsd-squadron-ultra',
     category: 'PCB Design · RISC-V',
     title: 'VSD Squadron Ultra',
-    subtitle: 'Thejas32 Evaluation Board',
+    subtitle: 'Thejas32 Evaluation Board · PCB Design Internship',
     description: 'Evaluation board for Thejas32 RISC-V (CDAC). KiCad layout, high-speed routing, impedance control, and Gerber coordination.',
     image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=1600&h=600',
     tags: ['KiCad', 'PCB Layout', 'RISC-V', 'Thejas32 Vega', 'High-Speed'],
     fullDetails: [
-      'Designed eval board for Thejas32 Vega RISC-V (CDAC) — schematic to layout in KiCad.',
+      'Worked on the Thejas32 evaluation board from schematic capture through PCB layout during a Feb–Oct 2025 PCB design internship at VLSI System Design.',
       'Created FPGA shield board with interface components, ensuring signal integrity.',
-      'Applied high-speed routing and impedance control on all critical paths.',
+      'Worked on high-speed routing and impedance control for critical signals.',
       'Generated Gerber files and coordinated prototype fabrication.',
     ],
-    links: [{ label: 'GitHub', url: 'https://github.com/VSDSquadron' }],
+    links: [{ label: 'VSD Squadron GitHub', url: 'https://github.com/VSDSquadron' }],
     span: 12,
-    aspect: 'aspect-video',
     status: 'BUILT',
   },
   {
     id: 6,
+    slug: 'sic-mosfet',
     category: 'TCAD · Device Physics',
     title: '4H-SiC Trench U-MOSFET',
-    subtitle: '556V Breakdown · BPT Technique',
-    description: 'Co-authored research on 4H-SiC trench U-MOSFET achieving 556V breakdown via Breakdown Point Transfer. 2D Synopsys Sentaurus.',
+    subtitle: '556 V Simulated Breakdown · 2D TCAD',
+    description: 'Co-authored a 2D TCAD study of Breakdown Point Transfer in a 4H-SiC trench U-MOSFET.',
     image: 'https://images.unsplash.com/photo-1592659762303-90081d34b277?auto=format&fit=crop&q=80&w=800',
     tags: ['Synopsys Sentaurus', 'TCAD', 'Device Physics', '4H-SiC', 'Power Devices'],
     fullDetails: [
-      'Co-authored research on 4H-SiC trench U-MOSFET achieving 556V breakdown using BPT.',
+      'The simulated device reached a breakdown voltage of 556 V using Breakdown Point Transfer.',
       'Performed 2D TCAD device simulations in Synopsys Sentaurus.',
       'Optimized drift region doping and electric field profiles for high-voltage SiC performance.',
     ],
     links: [],
     span: 12,
-    aspect: 'aspect-video',
     status: 'RESEARCH',
   },
+  {
+    id: 7,
+    slug: 'axi-fir',
+    category: 'FPGA · RTL Design',
+    title: 'AXI4-Stream Configurable FIR Filter',
+    subtitle: '32 Taps · SystemVerilog · AXI4-Lite',
+    description: 'A reusable signed FIR filter with AXI4-Stream sample I/O and AXI4-Lite coefficient and control registers.',
+    image: axiResults,
+    artifact: {
+      alt: 'AXI FIR low-pass verification plots with zero mismatches against the golden output',
+      caption: '6 kHz low-pass simulation · 0 data mismatches · TLAST passed.',
+      filename: 'AXI_FIR_Low_Pass_Verification.png',
+    },
+    tags: ['SystemVerilog', 'AXI4-Stream', 'AXI4-Lite', 'Vivado', 'DSP'],
+    fullDetails: [
+      'Implemented a signed 32-tap FIR filter with streaming sample input and filtered output.',
+      'Used AXI4-Lite to load coefficients and switch to the new coefficient set in one operation.',
+      'Added self-checking SystemVerilog regressions and a Python demo that compares RTL outputs against independent convolution.',
+      'The demo exercises low-pass, high-pass, band-pass, and band-stop configurations and checks sample values and AXI4-Stream packet boundaries.',
+    ],
+    links: [
+      { label: 'GitHub', url: 'https://github.com/KPkaustubhKP/AXI-FIR-KP' },
+      { label: 'Post-Synthesis Timing', url: 'https://github.com/KPkaustubhKP/AXI-FIR-KP/blob/HEAD/build/reports/AXI_FIR_TOP/post_synth_timing.rpt' },
+    ],
+    span: 8,
+    status: 'ONGOING',
+  },
+  {
+    id: 8,
+    slug: 'square-to-sine',
+    category: 'Analog Circuits · Signal Processing',
+    title: 'Square-to-Sine Harmonic Synthesis',
+    subtitle: 'LTspice · Active Band-Pass Filters',
+    description: 'An analog simulation that extracts and recombines odd harmonics of a 40 Hz square wave.',
+    image: squareToSineImage,
+    artifact: {
+      alt: 'LTspice schematic with four active filters for odd harmonics and a summing amplifier',
+      caption: 'LTspice schematic · four band-pass stages feeding a summing amplifier.',
+      filename: 'Square_To_Sine_Schematic.jpg',
+    },
+    tags: ['LTspice', 'Active Filters', 'Fourier Series'],
+    fullDetails: [
+      'Designed multiple-feedback band-pass filters for the first, third, fifth, and seventh harmonics of a 40 Hz square wave.',
+      'Combined the filtered signals with an op-amp summing stage to approximate the input by its first four odd Fourier terms.',
+      'The repository includes the LTspice schematic and simulation files.',
+    ],
+    links: [
+      { label: 'GitHub', url: 'https://github.com/KPkaustubhKP/Square-to-Sine-' },
+      { label: 'Schematic PDF', url: 'https://github.com/KPkaustubhKP/Square-to-Sine-/blob/HEAD/Square_to_sine.pdf' },
+    ],
+    span: 6,
+    status: 'VERIFIED',
+  },
 ];
+
+export function projectFromHash(hash: string) {
+  return PROJECTS.find(project => `#${project.slug}` === hash) ?? null;
+}
 
 export type SkillItem = { name: string; def: string };
 export type SkillGroup = { group: string; items: SkillItem[] };
@@ -228,20 +309,20 @@ export const TIMELINE: TimelineEvent[] = [
   {
     year: '2025',
     title: "ISDC'25 PIMA Winners",
-    org: 'BITS Goa · National Competition',
-    description: 'Secured 1st Place in the PIMA category at the International Space Drone Challenge 2025 held at BITS Goa. Recognized for hardware innovation in autonomous aerial platforms.',
-    badge: '🏆 1st Place — Worldwide',
+    org: 'BITS Pilani, Goa Campus · ISDC 2025',
+    description: 'Project MANAS earned first place in Project Implementation and Management Assessment (PIMA), which evaluated project planning and execution.',
+    badge: '🏆 1st Place — PIMA',
   },
   {
     year: '2025',
     title: 'Global Podium at IGVC USA',
     org: 'Oakland University · Michigan, USA',
-    description: 'Achieved 3rd Place Overall at the Intelligent Ground Vehicle Competition at Oakland University, Michigan — representing MIT Manipal on the international stage.',
-    badge: '🥉 3rd Place — International',
+    description: 'Project MANAS placed third globally in the AutoNav Challenge at the Intelligent Ground Vehicle Competition.',
+    badge: '🥉 3rd Place — AutoNav',
   },
   {
     year: '2025',
-    title: 'Thejas32 Hardware Ecosystem',
+    title: 'PCB Design Intern — Thejas32 Evaluation Board',
     org: 'VLSI System Design · Feb–Oct 2025',
     description: 'Developed the VSD Squadron Ultra — an evaluation board supporting the RISC-V Thejas32 Vega Processor by CDAC. Handled KiCad layout, high-speed routing, impedance control, and Gerber fabrication.',
     badge: 'SoC Eval Board',
@@ -250,16 +331,16 @@ export const TIMELINE: TimelineEvent[] = [
   {
     year: '2025',
     title: 'IEEE Publication: PID Control',
-    org: 'IEEE Xplore · May 2025',
-    description: 'Authored and published research on Digital PID Motor Controllers — Verilog HDL implementation with pipelined control architecture, closed-loop stability analysis, and hardware validation.',
-    badge: 'Published IEEE Researcher',
-    link: { label: 'IEEE Xplore', url: 'https://ieeexplore.ieee.org/document/11232594' },
+    org: 'AISTS 2025 · IEEE Xplore',
+    description: 'Co-authored an IEEE conference paper on the design and implementation of a Verilog-based PID controller for DC motor speed control.',
+    badge: 'IEEE Conference Paper',
+    link: { label: 'IEEE Paper', url: 'https://doi.org/10.1109/AISTS66100.2025.11232594' },
   },
   {
     year: '2026',
     title: 'Core Committee — SPROS WEEK',
-    org: 'IRC & ISDC 2026 · MIT Manipal',
-    description: 'Serving as Core Committee member for SPROS WEEK, organizing IRC and ISDC 2026 — international robotics and space drone competitions at MIT Manipal.',
+    org: 'MIT Manipal · Jan–Feb 2026',
+    description: 'Served on the SPROS WEEK core committee and helped organize IRC and ISDC 2026 at MIT Manipal.',
     badge: 'Leadership',
   },
 ];
@@ -267,54 +348,13 @@ export const TIMELINE: TimelineEvent[] = [
 export const PHILOSOPHY =
   '"Engineering is the art of organizing the physical world into logical systems — one transistor at a time."';
 
-// ── BLOG POSTS ─────────────────────────────────────────────────
-// To add a new post: add an entry below.
-// Set `link` to an external URL (Medium, etc.) or leave undefined for a coming-soon state.
-export type BlogPost = {
-  id: number;
-  title: string;
-  date: string;
-  tags: string[];
-  summary: string;
-  readTime: string;
-  link?: string;
-};
-
-export const BLOG_POSTS: BlogPost[] = [
-  {
-    id: 1,
-    title: 'Designing a Digital PID Controller in Verilog',
-    date: 'May 2025',
-    tags: ['Verilog', 'FPGA', 'Control Systems'],
-    summary: 'A deep dive into implementing a pipelined PID controller in Verilog HDL for real-time DC motor speed regulation — covering fixed-point arithmetic, timing constraints, and hardware validation.',
-    readTime: '8 min',
-    link: 'https://ieeexplore.ieee.org/document/11232594',
-  },
-  {
-    id: 2,
-    title: 'PCB Layout Lessons from the VSD Squadron Ultra',
-    date: 'Oct 2025',
-    tags: ['KiCad', 'PCB Design', 'RISC-V'],
-    summary: 'Practical lessons learned while laying out the evaluation board for the Thejas32 RISC-V processor — high-speed routing, impedance control, differential pairs, and coordinating with fab houses.',
-    readTime: '6 min',
-  },
-  {
-    id: 3,
-    title: 'Getting Started with Cadence Virtuoso for Analog IC Design',
-    date: 'Nov 2025',
-    tags: ['Cadence', 'Analog IC', 'CMOS', '180nm'],
-    summary: 'A beginner-oriented guide to Cadence Virtuoso — schematic entry, simulation with Spectre, understanding the 180nm PDK, and common pitfalls when designing your first LDO regulator.',
-    readTime: '10 min',
-  },
-];
-
 // ── TERMINAL DATA ──────────────────────────────────────────────
 export const TERMINAL_DATA = {
   education: {
     institution: 'Manipal Institute of Technology',
     degree: 'B.Tech Electronics & Communication (VLSI)',
     duration: '2023 – Present',
-    cgpa: '7.54 / 10 (5th Semester)',
+    cgpa: '7.73 / 10 (6th Semester)',
     coursework: [
       'VLSI Design', 'Digital IC Design', 'Analog IC Design', 'Physical Design',
       'Analog Circuits', 'FPGA System Design', 'Semiconductor Physics', 'Verilog HDL',
@@ -340,7 +380,7 @@ export const TERMINAL_DATA = {
         'Power distribution boards (high-current, current sensing)',
         'Motor + microcontroller interface PCBs in KiCad',
         'CAN-bus integration (MCP2542FD transceivers)',
-        '3rd place IGVC 2025, PIMA Winner ISDC 2025',
+        '3rd place in IGVC 2025 AutoNav, PIMA Winner at ISDC 2025',
       ],
     },
   ],

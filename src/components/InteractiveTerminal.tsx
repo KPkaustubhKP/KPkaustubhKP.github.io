@@ -1,7 +1,10 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useImperativeHandle } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { OWNER, NEOFETCH, PROJECTS, SKILLS, TIMELINE, TERMINAL_DATA } from '../data/content';
 import { sounds } from '../utils/sounds';
+import Oscilloscope from './Oscilloscope';
+import LightsOut from './LightsOut';
+import { moveFrameReflection } from '../utils/frameReflection';
 
 // ── Types ─────────────────────────────────────────────────────
 type LineType = 'cmd' | 'out' | 'err' | 'welcome';
@@ -62,6 +65,8 @@ const GIT_LOG = [
   { hash: 'f2d7b56', ref: '',             msg: 'refactor: changed everything, nothing improved',  ago: '3 weeks ago'   },
 ];
 
+const AXI_FIR = PROJECTS.find(project => project.id === 7);
+
 // ── Welcome message ───────────────────────────────────────────
 const WELCOME: React.ReactNode = (
   <div className="space-y-0.5">
@@ -69,8 +74,8 @@ const WELCOME: React.ReactNode = (
     <div className="mt-2 space-y-0.5">
       {NEOFETCH.map(({ key, value }) => (
         <div key={key} className="flex gap-2">
-          <span className="text-primary w-12 shrink-0 text-[10px]">{key}</span>
-          <span className="text-zinc-500 text-[10px]">: {value}</span>
+          <span className="text-primary w-12 shrink-0 text-[11px]">{key}</span>
+          <span className="text-zinc-500 text-[11px]">: {value}</span>
         </div>
       ))}
       <div className="flex gap-1.5 mt-2">
@@ -79,9 +84,9 @@ const WELCOME: React.ReactNode = (
         ))}
       </div>
     </div>
-    <p className="mt-2.5 text-zinc-600 text-[10px]">
+    <p className="mt-2.5 text-zinc-600 text-[11px]">
       Type <C>help</C> for commands.{' '}
-      <span className="text-zinc-700 italic">Try: ls · cd projects · whoami · love · matrix…</span>
+      <span className="text-zinc-700 italic">Try: scope · git show axi-fir · love · matrix…</span>
     </p>
   </div>
 );
@@ -89,7 +94,7 @@ const WELCOME: React.ReactNode = (
 // ── Command processor ─────────────────────────────────────────
 function processCommand(
   rawInput: string
-): React.ReactNode | '__CLEAR__' | '__ENTER__' {
+): React.ReactNode | '__CLEAR__' | '__ENTER__' | '__REBOOT__' {
   const input = rawInput.trim();
   if (!input) return null;
 
@@ -99,6 +104,51 @@ function processCommand(
   const arg = parts.slice(1).join(' ');
   const argRaw = input.split(/\s+/).slice(1).join(' ');
 
+  if (lower === 'scope') return <Oscilloscope />;
+  if (lower === 'lights out') return <LightsOut />;
+
+  if (lower === 'reboot') return '__REBOOT__';
+
+  if (lower === 'crt' || lower === 'crt on' || lower === 'crt off') {
+    const root = document.documentElement;
+    const enabled = arg ? arg === 'on' : !root.hasAttribute('data-crt');
+    root.toggleAttribute('data-crt', enabled);
+    return <p className="text-zinc-300 text-[11px]">CRT mode {enabled ? 'on · red phosphor, static scanlines' : 'off'}.</p>;
+  }
+
+  if (lower === 'cat .hidden' || lower === 'cat ./.hidden') {
+    return (
+      <div className="border-l border-primary/40 pl-3 text-[11px] space-y-1">
+        <p className="text-primary">An odd little file</p>
+        <p className="text-zinc-300">A reminder from the terminal: even the blinking cursor gets to take a break.</p>
+      </div>
+    );
+  }
+
+  if (base === 'git' && parts[1] === 'show') {
+    if (parts.length === 2) {
+      return <p className="text-zinc-400 text-[11px]">Try <C>git show axi-fir</C> for the design and verification notes.</p>;
+    }
+    if (parts.length !== 3 || parts[2] !== 'axi-fir' || !AXI_FIR) {
+      return <p className="text-yellow-400 text-[11px]">Unknown project. Available project: <C>axi-fir</C>.</p>;
+    }
+    return (
+      <div className="space-y-1.5 text-[11px]">
+        <p className="text-primary font-medium">{AXI_FIR.title}</p>
+        <p className="text-zinc-300">Design: AXI4-Lite loads a new coefficient set so all 32 taps can switch together.</p>
+        <p className="text-zinc-300">Low-pass simulation: 0 data mismatches against the Python reference. TLAST passed.</p>
+        <p className="text-zinc-300">Vivado post-synthesis timing: +7.064 ns setup slack at a 100 MHz constraint.</p>
+        <div className="flex flex-wrap gap-3">
+          {AXI_FIR.links.map(link => (
+            <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   // ═══════════════════════════════════════════════════════════
   //  EASTER EGGS
   // ═══════════════════════════════════════════════════════════
@@ -107,7 +157,7 @@ function processCommand(
     triggerEgg('love', 8500);
     return (
       <div className="space-y-1">
-        <pre className="text-pink-400 text-[10px] leading-tight select-none">
+        <pre className="text-pink-400 text-[11px] leading-tight select-none">
 {`  ♥♥♥   ♥♥♥
  ♥♥♥♥♥ ♥♥♥♥♥
 ♥♥♥♥♥♥♥♥♥♥♥♥♥
@@ -118,22 +168,22 @@ function processCommand(
      ♥♥♥
       ♥`}
         </pre>
-        <p className="text-pink-400 text-[10px]">kernel panic: too many feelings detected</p>
-        <p className="text-pink-300 text-[10px]">switching website to rose mode for 8 seconds...</p>
-        <p className="text-zinc-600 text-[9px] italic">type <C c="text-pink-400">hate</C> to restore normal mode early</p>
+        <p className="text-pink-400 text-[11px]">kernel panic: too many feelings detected</p>
+        <p className="text-pink-300 text-[11px]">switching website to rose mode for 8 seconds...</p>
+        <p className="text-zinc-600 text-[10px] italic">type <C c="text-pink-400">hate</C> to restore normal mode early</p>
       </div>
     );
   }
 
   if (['hate', 'hate you', 'reset', 'reset colors', 'normal', 'nevermind'].includes(lower)) {
     clearEgg();
-    return <p className="text-zinc-400 text-[10px]">color mode reset. cold and calculated. as it should be.</p>;
+    return <p className="text-zinc-400 text-[11px]">color mode reset. cold and calculated. as it should be.</p>;
   }
 
   if (lower === 'matrix' || lower === 'enter the matrix') {
     triggerEgg('matrix', 10000);
     return (
-      <div className="text-green-400 space-y-0.5 text-[10px]">
+      <div className="text-green-400 space-y-0.5 text-[11px]">
         <p>Wake up, Neo...</p>
         <p>The Matrix has you.</p>
         <p className="text-green-600">Follow the white rabbit. 🐇</p>
@@ -144,13 +194,13 @@ function processCommand(
 
   if (lower === 'exit matrix' || lower === 'take the blue pill') {
     clearEgg();
-    return <p className="text-zinc-400 text-[10px]">you took the blue pill. reality restored. the matrix never existed.</p>;
+    return <p className="text-zinc-400 text-[11px]">you took the blue pill. reality restored. the matrix never existed.</p>;
   }
 
   if (lower === 'hack' || lower === 'hack the planet' || lower === 'i am in') {
     triggerEgg('hack', 5000);
     return (
-      <div className="text-[10px] space-y-0.5">
+      <div className="text-[11px] space-y-0.5">
         <p className="text-green-400">Initializing hack sequence...</p>
         <p className="text-green-400">[ ███░░░░░░░ ] 30% — bypassing firewall</p>
         <p className="text-green-400">[ ██████░░░░ ] 60% — injecting payload</p>
@@ -163,7 +213,7 @@ function processCommand(
   if (lower === 'coffee' || lower === 'brew coffee' || lower === 'make coffee') {
     return (
       <div className="space-y-0.5">
-        <pre className="text-yellow-400 text-[10px] leading-tight">
+        <pre className="text-yellow-400 text-[11px] leading-tight">
 {`    ) )
    ( (
  ________
@@ -172,15 +222,15 @@ function processCommand(
 |  BREW  |
 |________|`}
         </pre>
-        <p className="text-yellow-400 text-[10px]">brewing... ☕  caffeine level: CRITICAL</p>
-        <p className="text-zinc-600 text-[9px] italic">fun fact: this entire portfolio was built on caffeine and One Piece episodes.</p>
+        <p className="text-yellow-400 text-[11px]">brewing... ☕  caffeine level: CRITICAL</p>
+        <p className="text-zinc-600 text-[10px] italic">fun fact: this entire portfolio was built on caffeine and One Piece episodes.</p>
       </div>
     );
   }
 
   if (lower === 'sudo rm -rf /' || lower === 'sudo rm -rf *' || lower === 'rm -rf /') {
     return (
-      <div className="text-red-400 text-[10px] space-y-0.5">
+      <div className="text-red-400 text-[11px] space-y-0.5">
         <p>rm: it is dangerous to operate recursively on '/'</p>
         <p>rm: use --no-preserve-root to override this failsafe</p>
         <p className="text-zinc-600 mt-1 italic">nice try. this portfolio is immutable. like a mask ROM.</p>
@@ -188,29 +238,10 @@ function processCommand(
     );
   }
 
-  if (lower === 'vim' || lower === 'vi' || lower === 'nano') {
-    return (
-      <div className="text-[10px] space-y-1">
-        <div className="border border-zinc-800 p-3 bg-zinc-900/40">
-          <p className="text-zinc-500">~</p>
-          <p className="text-zinc-500">~</p>
-          <p className="text-zinc-500">~</p>
-          <p className="text-zinc-700 text-[9px]">"portfolio.tsx" [readonly] 309L, 12741C — you are now trapped</p>
-        </div>
-        <p className="text-yellow-400">you are inside vim. there is no escape. there has never been escape.</p>
-        <p className="text-zinc-600 italic">hint: type <C>:q!</C> if you think that will help.</p>
-      </div>
-    );
-  }
-
-  if ([':q!', ':q', ':wq', ':wq!', ':x'].includes(lower)) {
-    return <p className="text-zinc-400 text-[10px]">vim closed. you escaped. you are the chosen one.</p>;
-  }
-
   if (lower === 'fortune' || lower === 'fortune cookie') {
     const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
     return (
-      <div className="border-l-2 border-primary/40 pl-3 text-[10px]">
+      <div className="border-l-2 border-primary/40 pl-3 text-[11px]">
         <p className="text-zinc-300 italic">{q}</p>
       </div>
     );
@@ -228,13 +259,13 @@ function processCommand(
 
   if (lower === 'git log' || lower === 'git log --oneline' || lower === 'git log --all') {
     return (
-      <div className="text-[10px] space-y-1.5">
+      <div className="text-[11px] space-y-1.5">
         {GIT_LOG.map(({ hash, ref, msg, ago }) => (
           <div key={hash} className="flex gap-3 items-baseline flex-wrap">
             <span className="text-yellow-400 shrink-0 font-bold">{hash}</span>
-            {ref && <span className="text-primary text-[9px]">({ref})</span>}
+            {ref && <span className="text-primary text-[10px]">({ref})</span>}
             <span className="text-zinc-300">{msg}</span>
-            <span className="text-zinc-700 ml-auto shrink-0 text-[9px]">{ago}</span>
+            <span className="text-zinc-700 ml-auto shrink-0 text-[10px]">{ago}</span>
           </div>
         ))}
       </div>
@@ -243,7 +274,7 @@ function processCommand(
 
   if (lower === 'git status') {
     return (
-      <div className="text-[10px] space-y-0.5">
+      <div className="text-[11px] space-y-0.5">
         <p className="text-zinc-400">On branch <C>main</C></p>
         <p className="text-zinc-400">Your branch is ahead of <C>'origin/main'</C> by 1 commit</p>
         <p className="text-zinc-600 mt-1">Changes not staged for commit:</p>
@@ -257,7 +288,7 @@ function processCommand(
 
   if (lower === 'git diff') {
     return (
-      <div className="text-[10px] space-y-0.5">
+      <div className="text-[11px] space-y-0.5">
         <p className="text-zinc-500">diff --git a/life.rs b/life.rs</p>
         <p className="text-red-400">- free_time: 8h/day</p>
         <p className="text-green-400">+ free_time: 0h/day</p>
@@ -271,7 +302,7 @@ function processCommand(
 
   if (lower === 'ping kp' || lower === 'ping kaustubh' || lower === 'ping kaustubh.pandey') {
     return (
-      <div className="text-[10px] space-y-0.5">
+      <div className="text-[11px] space-y-0.5">
         <p className="text-zinc-400">PING kaustubh.pandey (kaustubhofficial.kp@gmail.com)</p>
         <p className="text-green-400">64 bytes: icmp_seq=1 ttl=64 time=0.1ms — (always online)</p>
         <p className="text-green-400">64 bytes: icmp_seq=2 ttl=64 time=0.1ms — (currently debugging)</p>
@@ -285,7 +316,7 @@ function processCommand(
   if (lower.startsWith('ping ')) {
     const host = arg;
     return (
-      <div className="text-[10px] space-y-0.5">
+      <div className="text-[11px] space-y-0.5">
         <p className="text-zinc-400">PING {host}...</p>
         <p className="text-yellow-400">Request timeout. Unreachable. Unlike KP — use <C>ping kp</C>.</p>
       </div>
@@ -293,24 +324,24 @@ function processCommand(
   }
 
   if (lower === 'uname -a' || lower === 'uname') {
-    return <p className="text-zinc-400 text-[10px]">KP-Linux 22.04.0 KP-WORKSTATION #1 SMP RTL-Debug Hardware-Design-x86_64 Verilog GNU/EDA</p>;
+    return <p className="text-zinc-400 text-[11px]">KP-Linux 22.04.0 KP-WORKSTATION #1 SMP RTL-Debug Hardware-Design-x86_64 Verilog GNU/EDA</p>;
   }
 
   if (lower === 'date') {
-    return <p className="text-zinc-400 text-[10px]">{new Date().toString()}</p>;
+    return <p className="text-zinc-400 text-[11px]">{new Date().toString()}</p>;
   }
 
   if (lower === 'pwd') {
-    return <p className="text-zinc-400 text-[10px]">/home/kp/portfolio</p>;
+    return <p className="text-zinc-400 text-[11px]">/home/kp/portfolio</p>;
   }
 
   if (lower === 'uptime') {
-    return <p className="text-zinc-400 text-[10px]">22:00:00 up 22 years, 0 days, 42 min — load average: 0.94, 0.88, 0.72</p>;
+    return <p className="text-zinc-400 text-[11px]">22:00:00 up 22 years, 0 days, 42 min — load average: 0.94, 0.88, 0.72</p>;
   }
 
   if (lower === 'whoami') {
     return (
-      <div className="space-y-0.5 text-[10px]">
+      <div className="space-y-0.5 text-[11px]">
         <p className="text-zinc-300"><C>Name  :</C> {OWNER.name}</p>
         <p className="text-zinc-300"><C>Role  :</C> {OWNER.role}</p>
         <p className="text-zinc-400"><C>Study :</C> {OWNER.education}</p>
@@ -321,15 +352,15 @@ function processCommand(
 
   if (lower.startsWith('echo ')) {
     const txt = input.slice(5).replace(/^['"]|['"]$/g, '');
-    if (lower.includes('$feelings') || lower.includes('$emotions')) return <p className="text-zinc-400 text-[10px]">undefined</p>;
-    if (lower.includes('$path')) return <p className="text-zinc-400 text-[10px] break-all">/usr/local/sbin:/usr/local/bin:/home/kp/cadence:/home/kp/vivado:/home/kp/.cargo/bin</p>;
-    return <p className="text-zinc-400 text-[10px]">{txt}</p>;
+    if (lower.includes('$feelings') || lower.includes('$emotions')) return <p className="text-zinc-400 text-[11px]">undefined</p>;
+    if (lower.includes('$path')) return <p className="text-zinc-400 text-[11px] break-all">/usr/local/sbin:/usr/local/bin:/home/kp/cadence:/home/kp/vivado:/home/kp/.cargo/bin</p>;
+    return <p className="text-zinc-400 text-[11px]">{txt}</p>;
   }
 
   if (lower === 'history') {
-    const fake = ['neofetch', 'cd projects', 'ls -la', 'vim simulation.txt', 'cat about', 'git log', 'fortune', 'coffee', 'love', 'git diff', 'ping kp', 'man kp'];
+    const fake = ['neofetch', 'cd projects', 'ls -la', 'scope', 'cat about', 'git log', 'fortune', 'coffee', 'love', 'git diff', 'ping kp', 'man kp'];
     return (
-      <div className="text-[10px] space-y-0.5 text-zinc-400">
+      <div className="text-[11px] space-y-0.5 text-zinc-400">
         {fake.map((cmd, i) => <p key={i}><span className="text-zinc-700 w-5 inline-block mr-2">{i+1}</span>{cmd}</p>)}
       </div>
     );
@@ -337,7 +368,7 @@ function processCommand(
 
   if (lower === 'top' || lower === 'htop') {
     return (
-      <div className="text-[10px] space-y-0.5">
+      <div className="text-[11px] space-y-0.5">
         <p className="text-primary">KP-TOP — System Monitor</p>
         <p className="text-zinc-500">Tasks: 12 running, 4 sleeping (all blocked on coffee)</p>
         <p className="text-zinc-500">CPU: [████████░░] 80% — compiling Verilog</p>
@@ -358,7 +389,7 @@ function processCommand(
 
   if (lower === 'man kp' || lower === 'man kaustubh') {
     return (
-      <div className="text-[10px] space-y-1.5">
+      <div className="text-[11px] space-y-1.5">
         <p className="text-primary font-bold">KP(1) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; User Commands &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; KP(1)</p>
         <div className="space-y-1 text-zinc-400">
           <p><C>NAME</C>{'        '}kaustubh-pandey — hardware engineer, occasional overachiever</p>
@@ -371,7 +402,7 @@ function processCommand(
           <p>{'        '}--compete       Win things internationally (see ACHIEVEMENTS).</p>
           <p><C>EXIT STATUS</C>{'  '}0 — always delivers (eventually)</p>
           <p><C>BUGS</C>{'        '}Tunnel vision. Refuses Windows. Excessive coffee consumption.</p>
-          <p><C>SEE ALSO</C>{'    '}coffee(1), vim(1), kicad(8), cadence-virtuoso(1), one-piece(∞)</p>
+          <p><C>SEE ALSO</C>{'    '}coffee(1), scope(1), kicad(8), cadence-virtuoso(1), one-piece(∞)</p>
         </div>
       </div>
     );
@@ -379,7 +410,7 @@ function processCommand(
 
   if (lower === 'sudo' || lower.startsWith('sudo ')) {
     return (
-      <div className="text-[10px]">
+      <div className="text-[11px]">
         <p className="text-red-400">[sudo] password for kp:</p>
         <p className="text-red-400">kp is not in the sudoers file. this incident has been reported.</p>
         <p className="text-zinc-600 italic mt-1">(to Anthropic, probably)</p>
@@ -389,7 +420,7 @@ function processCommand(
 
   if (lower === 'cat .secrets' || lower === 'cat .env' || lower === 'cat /etc/passwd') {
     return (
-      <div className="text-[10px]">
+      <div className="text-[11px]">
         <p className="text-red-400">cat: .secrets: Permission denied</p>
         <p className="text-zinc-700 italic mt-1">(it's just that I really like One Piece. and coffee. that's the whole secret.)</p>
       </div>
@@ -397,7 +428,7 @@ function processCommand(
   }
 
   if (lower === 'rm motivation.txt' || lower === 'rm -f motivation.txt') {
-    return <p className="text-red-400 text-[10px]">rm: cannot remove 'motivation.txt': file is read-only. also it's the only thing keeping this going.</p>;
+    return <p className="text-red-400 text-[11px]">rm: cannot remove 'motivation.txt': file is read-only. also it's the only thing keeping this going.</p>;
   }
 
   // ═══════════════════════════════════════════════════════════
@@ -406,8 +437,8 @@ function processCommand(
 
   if (lower === 'help' || lower === '?') {
     return (
-      <div className="text-[10px] space-y-3">
-        <p className="text-primary uppercase tracking-widest text-[9px]">Available Commands_</p>
+      <div className="text-[11px] space-y-3">
+        <p className="text-primary uppercase tracking-widest text-[10px]">Available Commands_</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-0.5">
           {[
             ['ls / ls -la',     'list contents'],
@@ -421,6 +452,10 @@ function processCommand(
             ['cd contact',      'get in touch'],
             ['neofetch',        'system info (pretty)'],
             ['git log',         'commit history'],
+            ['git show axi-fir','design and test results'],
+            ['scope',          'interactive Fourier demo'],
+            ['crt',            'toggle red CRT mode'],
+            ['reboot',         'replay the opening screen'],
             ['git status',      'repo status'],
             ['git diff',        'life changes'],
             ['fortune',         'random wisdom'],
@@ -439,8 +474,8 @@ function processCommand(
             </div>
           ))}
         </div>
-        <p className="text-zinc-700 italic text-[9px] border-t border-zinc-900 pt-2">
-          🥚 easter eggs: try <C>love</C> · <C>matrix</C> · <C>coffee</C> · <C>hack</C> · <C>vim</C> · <C>cowsay hello</C> · <C>sudo anything</C>
+        <p className="text-zinc-700 italic text-[10px] border-t border-zinc-900 pt-2">
+          🥚 easter eggs: try <C>love</C> · <C>matrix</C> · <C>coffee</C> · <C>hack</C> · <C>cowsay hello</C> · <C>sudo anything</C>
         </p>
       </div>
     );
@@ -448,7 +483,7 @@ function processCommand(
 
   if (lower === 'ls' || lower === 'ls .' || lower === 'ls ~') {
     return (
-      <div className="flex flex-wrap gap-5 text-[10px]">
+      <div className="flex flex-wrap gap-5 text-[11px]">
         {['education/', 'experience/', 'projects/', 'skills/', 'awards/', 'contact/'].map(d => (
           <span key={d} className="text-primary">{d}</span>
         ))}
@@ -460,7 +495,7 @@ function processCommand(
 
   if (lower === 'ls -la' || lower === 'ls -l' || lower === 'ls -a') {
     return (
-      <div className="text-[10px] space-y-0.5 text-zinc-400">
+      <div className="text-[11px] space-y-0.5 text-zinc-400">
         <p className="text-zinc-600">total 48</p>
         {[
           ['drwxr-xr-x', 'kp', '4096', 'Jan 2023', 'education/'],
@@ -470,6 +505,7 @@ function processCommand(
           ['drwxr-xr-x', 'kp', '4096', 'Mar 2026', 'skills/'],
           ['drwxr-xr-x', 'kp', '4096', 'Mar 2026', 'awards/'],
           ['-rw-------', 'kp', '???', '??? ????', '.secrets'],
+          ...(lower.includes('a') ? [['-r--r--r--', 'kp', '92', 'Dec 2026', '.hidden']] : []),
         ].map(([perms, user, size, date, name]) => (
           <p key={name}><span className="text-zinc-600">{perms} kp {user}</span> {size.padStart(5)} {date} <span className={name.includes('.') ? 'text-zinc-600' : 'text-primary'}>{name}</span></p>
         ))}
@@ -479,7 +515,7 @@ function processCommand(
 
   if (lower === 'cat about' || lower === 'cat readme' || lower === 'cat readme.md' || lower === 'cat ./readme.md') {
     return (
-      <div className="space-y-2 text-[10px] max-w-lg">
+      <div className="space-y-2 text-[11px] max-w-lg">
         <p className="text-zinc-200 leading-relaxed">{OWNER.shortBio}</p>
         <p className="text-zinc-500 leading-relaxed">{OWNER.longBio}</p>
         <p className="text-zinc-600 italic">"Engineering is the art of organizing the physical world into logical systems."</p>
@@ -488,7 +524,7 @@ function processCommand(
   }
 
   if (base === 'cat') {
-    return <p className="text-yellow-400 text-[10px]">cat: {argRaw || '(no file)'}: No such file or directory. Try: <C>cat about</C></p>;
+    return <p className="text-yellow-400 text-[11px]">cat: {argRaw || '(no file)'}: No such file or directory. Try: <C>cat about</C></p>;
   }
 
   if (base === 'cd') {
@@ -497,15 +533,15 @@ function processCommand(
       case 'education/': {
         const ed = TERMINAL_DATA.education;
         return (
-          <div className="space-y-2 text-[10px]">
-            <p className="text-primary font-bold text-[11px]">{ed.institution}</p>
+          <div className="space-y-2 text-[11px]">
+            <p className="text-primary font-bold text-[12px]">{ed.institution}</p>
             <p className="text-zinc-300">{ed.degree}</p>
             <p className="text-zinc-500">{ed.duration} &nbsp;·&nbsp; CGPA {ed.cgpa}</p>
             <div>
               <p className="text-zinc-700 mb-1.5">Coursework:</p>
               <div className="flex flex-wrap gap-1.5">
                 {ed.coursework.map(c => (
-                  <span key={c} className="border border-zinc-800 text-zinc-500 px-2 py-0.5 text-[9px]">{c}</span>
+                  <span key={c} className="border border-zinc-800 text-zinc-500 px-2 py-0.5 text-[10px]">{c}</span>
                 ))}
               </div>
             </div>
@@ -515,7 +551,7 @@ function processCommand(
       case 'experience':
       case 'experience/':
         return (
-          <div className="space-y-4 text-[10px]">
+          <div className="space-y-4 text-[11px]">
             {TERMINAL_DATA.experience.map((exp, i) => (
               <div key={i} className="border-l-2 border-primary/30 pl-3 space-y-0.5">
                 <p className="text-primary font-medium">{exp.role}</p>
@@ -530,12 +566,12 @@ function processCommand(
       case 'projects':
       case 'projects/':
         return (
-          <div className="space-y-1.5 text-[10px]">
+          <div className="space-y-1.5 text-[11px]">
             {PROJECTS.map(p => (
               <div key={p.id} className="flex gap-3 items-baseline flex-wrap">
                 <span className="text-primary shrink-0 w-40">{p.title}</span>
                 <span className="text-zinc-600">{p.subtitle}</span>
-                <span className={`ml-auto text-[9px] shrink-0 ${
+                <span className={`ml-auto text-[10px] shrink-0 ${
                   p.status === 'PUBLISHED' ? 'text-green-400' :
                   p.status === 'ONGOING' ? 'text-yellow-400' :
                   p.status === 'AWARD WINNING' ? 'text-amber-400' :
@@ -549,10 +585,10 @@ function processCommand(
       case 'skills':
       case 'skills/':
         return (
-          <div className="space-y-3 text-[10px]">
+          <div className="space-y-3 text-[11px]">
             {SKILLS.map(g => (
               <div key={g.group}>
-                <p className="text-zinc-600 mb-1 uppercase text-[9px] tracking-wider">{g.group}:</p>
+                <p className="text-zinc-600 mb-1 uppercase text-[10px] tracking-wider">{g.group}:</p>
                 <div className="flex flex-wrap gap-x-4 gap-y-0.5">
                   {g.items.map(s => <span key={s.name} className="text-primary">{s.name}</span>)}
                 </div>
@@ -563,12 +599,12 @@ function processCommand(
       case 'awards':
       case 'awards/':
         return (
-          <div className="space-y-1.5 text-[10px]">
+          <div className="space-y-1.5 text-[11px]">
             {TIMELINE.filter(e => e.badge).map((e, i) => (
               <div key={i} className="flex gap-3 items-baseline flex-wrap">
                 <span className="text-primary w-10 shrink-0">{e.year}</span>
                 <span className="text-zinc-300">{e.title}</span>
-                <span className="text-yellow-400 ml-auto text-[9px]">{e.badge}</span>
+                <span className="text-yellow-400 ml-auto text-[10px]">{e.badge}</span>
               </div>
             ))}
           </div>
@@ -576,7 +612,7 @@ function processCommand(
       case 'contact':
       case 'contact/':
         return (
-          <div className="space-y-0.5 text-[10px]">
+          <div className="space-y-0.5 text-[11px]">
             <p className="text-zinc-400">Email     &nbsp;&nbsp; <a href={`mailto:${OWNER.email}`} className="text-primary underline">{OWNER.email}</a></p>
             <p className="text-zinc-400">LinkedIn  &nbsp; <a href={OWNER.linkedin} target="_blank" rel="noreferrer" className="text-primary underline">linkedin.com/in/kaustubh-pandey-b42082218</a></p>
             <p className="text-zinc-400">GitHub    &nbsp;&nbsp; <a href={OWNER.github} target="_blank" rel="noreferrer" className="text-primary underline">github.com/KPkaustubhKP</a></p>
@@ -584,13 +620,13 @@ function processCommand(
           </div>
         );
       case '..':
-        return <p className="text-zinc-500 text-[10px]">already at root. nothing above this.</p>;
+        return <p className="text-zinc-500 text-[11px]">already at root. nothing above this.</p>;
       case '~':
       case '/':
       case '.':
-        return <p className="text-zinc-500 text-[10px]">kp@portfolio:~$</p>;
+        return <p className="text-zinc-500 text-[11px]">kp@portfolio:~$</p>;
       default:
-        return <p className="text-yellow-400 text-[10px]">-bash: cd: {arg || '(empty)'}: No such file or directory</p>;
+        return <p className="text-yellow-400 text-[11px]">-bash: cd: {arg || '(empty)'}: No such file or directory</p>;
     }
   }
 
@@ -608,11 +644,11 @@ function processCommand(
     'pign': 'ping',
   };
   if (corrections[lower]) {
-    return <p className="text-yellow-400 text-[10px]">bash: {lower}: command not found — did you mean <C>{corrections[lower]}</C>?</p>;
+    return <p className="text-yellow-400 text-[11px]">bash: {lower}: command not found — did you mean <C>{corrections[lower]}</C>?</p>;
   }
 
   return (
-    <p className="text-red-400 text-[10px]">
+    <p className="text-red-400 text-[11px]">
       bash: {input}: command not found — type <C>help</C> for available commands
     </p>
   );
@@ -624,22 +660,28 @@ function processCommand(
 
 const TAB_COMPLETIONS = [
   'ls', 'ls -la', 'whoami', 'help', 'neofetch', 'clear', 'date', 'history', 'fortune', 'uptime', 'top',
-  'git log', 'git status', 'git diff',
+  'git log', 'git status', 'git diff', 'git show axi-fir', 'scope', 'crt', 'reboot',
   'cat about', 'cat readme',
   'cd education', 'cd experience', 'cd projects', 'cd skills', 'cd awards', 'cd contact',
-  'ping kp', 'man kp', 'love', 'matrix', 'coffee', 'hack', 'vim', 'cowsay',
+  'ping kp', 'man kp', 'love', 'matrix', 'coffee', 'hack', 'cowsay',
 ];
 
+export interface TerminalHandle { run: (command: string) => void; }
+
 interface InteractiveTerminalProps {
+  ref?: React.Ref<TerminalHandle>;
   className?: string;
   onEnterPortfolio?: () => void;
+  onReboot?: () => void;
   initialCommand?: string;
   compact?: boolean;
 }
 
 const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
+  ref,
   className = '',
   onEnterPortfolio,
+  onReboot,
   initialCommand,
   compact = false,
 }) => {
@@ -651,7 +693,6 @@ const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
   const [tabIdx, setTabIdx] = useState(0);
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
 
   const addLines = useCallback((...newLines: Line[]) => {
@@ -669,13 +710,16 @@ const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
     addLines(mkLine('cmd', trimmed));
     const result = processCommand(trimmed);
     if (result === '__CLEAR__') { setLines([]); return; }
+    if (result === '__REBOOT__') { onReboot?.(); return; }
     if (result === '__ENTER__') {
-      addLines(mkLine('out', <p className="text-primary text-[10px]">→ entering portfolio...</p>));
+      addLines(mkLine('out', <p className="text-primary text-[11px]">→ entering portfolio...</p>));
       setTimeout(() => onEnterPortfolio?.(), 700);
       return;
     }
     if (result !== null) addLines(mkLine('out', result));
-  }, [addLines, onEnterPortfolio]);
+  }, [addLines, onEnterPortfolio, onReboot]);
+
+  useImperativeHandle(ref, () => ({ run: submit }), [submit]);
 
   useEffect(() => {
     if (initialCommand) {
@@ -696,7 +740,9 @@ const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
       return;
     }
 
-    if (e.key === 'Tab') {
+    if (e.key === 'Tab' && !e.shiftKey) {
+      const matches = input.trim() ? TAB_COMPLETIONS.filter(c => c.startsWith(input) && c !== input) : [];
+      if (!tabCycle.length && !matches.length) return;
       e.preventDefault();
       if (tabCycle.length > 0) {
         // Cycle through existing matches
@@ -705,7 +751,6 @@ const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         setInput(tabCycle[nextIdx]);
       } else {
         // Find matches
-        const matches = TAB_COMPLETIONS.filter(c => c.startsWith(input) && c !== input);
         if (matches.length === 1) {
           setInput(matches[0]);
           sounds.type();
@@ -716,7 +761,7 @@ const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
           sounds.type();
           // Show options
           addLines(mkLine('out', (
-            <div className="flex flex-wrap gap-3 text-[10px]">
+            <div className="flex flex-wrap gap-3 text-[11px]">
               {matches.map(m => <span key={m} className="text-zinc-500">{m}</span>)}
             </div>
           )));
@@ -766,8 +811,13 @@ const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
 
   return (
     <div
-      className={`terminal-window flex flex-col ${compact ? 'h-[260px]' : 'h-[400px] md:h-[460px]'} ${className}`}
-      onClick={() => inputRef.current?.focus({ preventScroll: true })}
+      className={`terminal-window panel-surface frame-reflection relative flex flex-col ${compact ? 'h-[260px]' : 'h-[400px] md:h-[460px]'} ${className}`}
+      onPointerMove={moveFrameReflection}
+      onClick={event => {
+        if (!(event.target instanceof Element) || !event.target.closest('a, button, input, label')) {
+          inputRef.current?.focus({ preventScroll: true });
+        }
+      }}
     >
       {/* Chrome bar */}
       <div className="flex items-center gap-2 px-4 py-2.5 border-b border-primary/10 shrink-0 bg-black/60">
@@ -776,10 +826,10 @@ const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
           <div className="w-2.5 h-2.5 rounded-full bg-yellow-400/70" />
           <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
         </div>
-        <span className="text-zinc-600 text-[9px] ml-2 tracking-widest uppercase select-none">
+        <span className="text-zinc-600 text-[10px] ml-2 tracking-widest uppercase select-none">
           kp@portfolio ~ %
         </span>
-        <span className="ml-auto text-[9px] text-zinc-800 select-none italic hidden md:block">
+        <span className="ml-auto text-[10px] text-zinc-800 select-none italic hidden md:block">
           tab: complete &nbsp;↑↓: history &nbsp;ctrl+l: clear
         </span>
       </div>
@@ -816,14 +866,14 @@ const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          className="flex-1 bg-transparent text-dim text-[11px] outline-none caret-primary placeholder-zinc-800"
+          className="flex-1 bg-transparent text-dim text-[12px] outline-none caret-primary placeholder-zinc-800"
           placeholder="type a command… (tab to autocomplete)"
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
           autoFocus={false}
         />
-        <span className="cursor-blink text-primary text-[10px] select-none">▋</span>
+        <span className="cursor-blink text-primary text-[11px] select-none">▋</span>
       </div>
     </div>
   );

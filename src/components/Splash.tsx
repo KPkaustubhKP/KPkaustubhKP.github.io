@@ -45,7 +45,7 @@ const Splash: React.FC<SplashProps> = ({ onEnter }) => {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.6 }}
-          className="text-[8px] uppercase tracking-[0.7em] text-zinc-700"
+          className="text-[9px] uppercase tracking-[0.7em] text-zinc-700"
         >
           Portfolio
         </motion.p>
@@ -83,7 +83,7 @@ const Splash: React.FC<SplashProps> = ({ onEnter }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 0.35 }}
           transition={{ delay: 1.5 }}
-          className="text-[8px] uppercase tracking-[0.4em] text-zinc-700"
+          className="text-[9px] uppercase tracking-[0.4em] text-zinc-700"
         >
           Click to enter · auto in 5s
         </motion.p>
@@ -91,15 +91,15 @@ const Splash: React.FC<SplashProps> = ({ onEnter }) => {
 
       {/* Corner labels */}
       <div className="absolute top-8 left-8 hidden md:block">
-        <p className="text-[8px] uppercase tracking-[0.35em] text-zinc-800">Hardware · VLSI</p>
+        <p className="text-[9px] uppercase tracking-[0.35em] text-zinc-800">Hardware · VLSI</p>
       </div>
       <div className="absolute top-8 right-8 hidden md:block">
-        <p className="text-[8px] uppercase tracking-[0.35em] text-zinc-800 text-right">MIT Manipal</p>
+        <p className="text-[9px] uppercase tracking-[0.35em] text-zinc-800 text-right">MIT Manipal</p>
       </div>
 
       {/* Bottom signature */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
-        <p className="text-[8px] uppercase tracking-[0.45em] text-zinc-800 whitespace-nowrap">
+        <p className="text-[9px] uppercase tracking-[0.45em] text-zinc-800 whitespace-nowrap">
           KP. &nbsp;·&nbsp; 2026
         </p>
       </div>

@@ -27,8 +27,9 @@ const ThemeToggle: React.FC = () => {
       onMouseEnter={() => sounds.hover()}
       className="flex items-center justify-center p-1.5 text-zinc-600 hover:text-primary transition-colors duration-200"
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      <span className="material-icons-outlined text-[18px]">
+      <span aria-hidden="true" className="material-icons-outlined text-[18px]">
         {isDark ? 'light_mode' : 'dark_mode'}
       </span>
     </button>
